@@ -59,7 +59,7 @@ DAS_RESERVED_FIELD_RENAMES = {
 # not a compile error -- so the failure surfaces late and confusingly.
 #   - EcsTickSource / EcsPipelineQuery / EcsPipeline : gated behind FLECS_PIPELINE
 #   - EcsTimer / EcsRateFilter                       : gated behind FLECS_TIMER
-#   - EcsComponent / EcsIdentifier / EcsPoly / EcsDefaultChildComponent :
+#   - EcsComponent / EcsIdentifier / EcsPoly :
 #     core, but historically excluded from the binding surface; left opted out
 #     so this change stays scoped to unblocking Parent hierarchies. Revisit if
 #     a build-config-aware export check is added.
@@ -70,12 +70,26 @@ SKIP_EXTERN_CONSTS = {
     "ecs_id(EcsComponent)",
     "ecs_id(EcsIdentifier)",
     "ecs_id(EcsPoly)",
-    "ecs_id(EcsDefaultChildComponent)",
     "ecs_id(EcsTickSource)",
     "ecs_id(EcsPipelineQuery)",
     "ecs_id(EcsPipeline)",
     "ecs_id(EcsTimer)",
     "ecs_id(EcsRateFilter)",
+}
+
+
+# Declarations that flecs.h pulls in from addon headers, relative to flecs.h.
+ADDON_HEADERS = (
+    "flecs/addons/frame.h",
+    "flecs/addons/constraint_traits.h",
+    "flecs/addons/entity_ranges.h",
+)
+
+# Addon header that is far too large to bind wholesale: only the declarations
+# matching the pattern are taken from it.
+FILTERED_ADDON_HEADERS = {
+    "flecs/addons/meta.h": re.compile(
+        r"FLECS_API\s+[^;{}]*?\becs_value_\w+\s*\([^;{}]*?\)\s*;"),
 }
 
 
@@ -102,6 +116,33 @@ def strip_comments(text: str) -> str:
             result.append(text[i])
             i += 1
     return "".join(result)
+
+
+_CONDITIONAL_RE = re.compile(
+    r"^[ \t]*#[ \t]*(?:ifdef|ifndef|if|elif|else|endif)\b(?:.*\\\n)*.*$",
+    re.MULTILINE)
+
+
+def strip_conditionals(text: str) -> str:
+    """Remove preprocessor conditionals so they cannot glue onto a declaration."""
+    return _CONDITIONAL_RE.sub("", text)
+
+
+def read_header(path: str) -> str:
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return strip_conditionals(strip_comments(f.read()))
+
+
+def read_api_text(header_path: str) -> str:
+    """Return flecs.h plus the addon declarations that belong to the binding."""
+    include_dir = os.path.dirname(header_path)
+    parts = [read_header(header_path)]
+    for rel in ADDON_HEADERS:
+        parts.append(read_header(os.path.join(include_dir, rel)))
+    for rel, pattern in FILTERED_ADDON_HEADERS.items():
+        text = read_header(os.path.join(include_dir, rel))
+        parts.extend(m.group(0) for m in pattern.finditer(text))
+    return "\n".join(parts)
 
 
 # ─── Function pointer typedef names ──────────────────────────────────────────
@@ -816,9 +857,7 @@ def main():
     header_path, out_dir, flecs_das_path = sys.argv[1], sys.argv[2], sys.argv[3]
 
     print(f"Reading {header_path} ...")
-    with open(header_path, encoding="utf-8", errors="replace") as f:
-        raw = f.read()
-    text = strip_comments(raw)
+    text = read_api_text(header_path)
 
     # ── Parse ────────────────────────────────────────────────────────────────
     fn_ptr_types    = parse_fn_ptr_typedefs(text)

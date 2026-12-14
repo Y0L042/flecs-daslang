@@ -133,7 +133,7 @@ struct EcsQueryAnnotation : das::ManagedStructureAnnotation<ecs_query_t, false> 
         addField<DAS_BIND_MANAGED_FIELD(ctx)>("ctx", "ctx");
         addField<DAS_BIND_MANAGED_FIELD(binding_ctx)>("binding_ctx", "binding_ctx");
         addField<DAS_BIND_MANAGED_FIELD(entity)>("entity", "entity");
-        addField<DAS_BIND_MANAGED_FIELD(real_world)>("real_world", "real_world");
+        addField<DAS_BIND_MANAGED_FIELD(stage)>("stage", "stage");
         addField<DAS_BIND_MANAGED_FIELD(world)>("world", "world");
         addField<DAS_BIND_MANAGED_FIELD(eval_count)>("eval_count", "eval_count");
     }
@@ -173,6 +173,7 @@ struct EcsTypeInfoAnnotation : das::ManagedStructureAnnotation<ecs_type_info_t, 
         addField<DAS_BIND_MANAGED_FIELD(hooks)>("hooks", "hooks");
         addField<DAS_BIND_MANAGED_FIELD(component)>("component", "component");
         addField<DAS_BIND_MANAGED_FIELD(name)>("name", "name");
+        addField<DAS_BIND_MANAGED_FIELD(refcount)>("refcount", "refcount");
     }
 };
 
@@ -195,9 +196,6 @@ struct EcsEntityDescAnnotation : das::ManagedStructureAnnotation<ecs_entity_desc
         addField<DAS_BIND_MANAGED_FIELD(root_sep)>("root_sep", "root_sep");
         addField<DAS_BIND_MANAGED_FIELD(symbol)>("symbol", "symbol");
         addField<DAS_BIND_MANAGED_FIELD(use_low_id)>("use_low_id", "use_low_id");
-        addField<DAS_BIND_MANAGED_FIELD(add)>("add", "add");
-        addField<DAS_BIND_MANAGED_FIELD(set)>("set", "set");
-        addField<DAS_BIND_MANAGED_FIELD(add_expr)>("add_expr", "add_expr");
     }
 };
 
@@ -225,8 +223,8 @@ struct EcsComponentDescAnnotation : das::ManagedStructureAnnotation<ecs_componen
 MAKE_TYPE_FACTORY(ecs_iter_t, ecs_iter_t);
 struct EcsIterAnnotation : das::ManagedStructureAnnotation<ecs_iter_t, false> {
     EcsIterAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("ecs_iter_t", ml) {
+        addField<DAS_BIND_MANAGED_FIELD(stage)>("stage", "stage");
         addField<DAS_BIND_MANAGED_FIELD(world)>("world", "world");
-        addField<DAS_BIND_MANAGED_FIELD(real_world)>("real_world", "real_world");
         addField<DAS_BIND_MANAGED_FIELD(offset)>("offset", "offset");
         addField<DAS_BIND_MANAGED_FIELD(count)>("count", "count");
         addField<DAS_BIND_MANAGED_FIELD(entities)>("entities", "entities");
@@ -307,6 +305,7 @@ struct EcsEventDescAnnotation : das::ManagedStructureAnnotation<ecs_event_desc_t
         addField<DAS_BIND_MANAGED_FIELD(entity)>("entity", "entity");
         addField<DAS_BIND_MANAGED_FIELD(param)>("param", "param");
         addField<DAS_BIND_MANAGED_FIELD(const_param)>("const_param", "const_param");
+        addField<DAS_BIND_MANAGED_FIELD(set_ptr)>("set_ptr", "set_ptr");
         addField<DAS_BIND_MANAGED_FIELD(flags)>("flags", "flags");
     }
 };
@@ -373,15 +372,6 @@ struct EcsQueryGroupInfoAnnotation : das::ManagedStructureAnnotation<ecs_query_g
     }
 };
 
-MAKE_TYPE_FACTORY(ecs_entity_range_t, ecs_entity_range_t);
-struct EcsEntityRangeAnnotation : das::ManagedStructureAnnotation<ecs_entity_range_t, false> {
-    EcsEntityRangeAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("ecs_entity_range_t", ml) {
-        addField<DAS_BIND_MANAGED_FIELD(min)>("min", "min");
-        addField<DAS_BIND_MANAGED_FIELD(max)>("max", "max");
-        addField<DAS_BIND_MANAGED_FIELD(cur)>("cur", "cur");
-    }
-};
-
 MAKE_TYPE_FACTORY(EcsIdentifier, EcsIdentifier);
 struct EcsIdentifierAnnotation : das::ManagedStructureAnnotation<EcsIdentifier, false> {
     EcsIdentifierAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("EcsIdentifier", ml) {
@@ -403,13 +393,6 @@ struct EcsComponentAnnotation : das::ManagedStructureAnnotation<EcsComponent, fa
 MAKE_TYPE_FACTORY(EcsPoly, EcsPoly);
 struct EcsPolyAnnotation : das::ManagedStructureAnnotation<EcsPoly, false> {
     EcsPolyAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("EcsPoly", ml) {
-    }
-};
-
-MAKE_TYPE_FACTORY(EcsDefaultChildComponent, EcsDefaultChildComponent);
-struct EcsDefaultChildComponentAnnotation : das::ManagedStructureAnnotation<EcsDefaultChildComponent, false> {
-    EcsDefaultChildComponentAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("EcsDefaultChildComponent", ml) {
-        addField<DAS_BIND_MANAGED_FIELD(component)>("component", "component");
     }
 };
 
@@ -436,11 +419,28 @@ struct EcsDeleteEmptyTablesDescAnnotation : das::ManagedStructureAnnotation<ecs_
     }
 };
 
+MAKE_TYPE_FACTORY(ecs_query_cache_revalidate_t, ecs_query_cache_revalidate_t);
+struct EcsQueryCacheRevalidateAnnotation : das::ManagedStructureAnnotation<ecs_query_cache_revalidate_t, false> {
+    EcsQueryCacheRevalidateAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("ecs_query_cache_revalidate_t", ml) {
+        addField<DAS_BIND_MANAGED_FIELD(query)>("query", "query");
+        addField<DAS_BIND_MANAGED_FIELD(table_id)>("table_id", "table_id");
+    }
+};
+
 MAKE_TYPE_FACTORY(ecs_query_count_t, ecs_query_count_t);
 struct EcsQueryCountAnnotation : das::ManagedStructureAnnotation<ecs_query_count_t, false> {
     EcsQueryCountAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("ecs_query_count_t", ml) {
         addField<DAS_BIND_MANAGED_FIELD(results)>("results", "results");
         addField<DAS_BIND_MANAGED_FIELD(entities)>("entities", "entities");
         addField<DAS_BIND_MANAGED_FIELD(tables)>("tables", "tables");
+    }
+};
+
+MAKE_TYPE_FACTORY(ecs_entity_range_t, ecs_entity_range_t);
+struct EcsEntityRangeAnnotation : das::ManagedStructureAnnotation<ecs_entity_range_t, false> {
+    EcsEntityRangeAnnotation(das::ModuleLibrary &ml) : ManagedStructureAnnotation("ecs_entity_range_t", ml) {
+        addField<DAS_BIND_MANAGED_FIELD(min)>("min", "min");
+        addField<DAS_BIND_MANAGED_FIELD(max)>("max", "max");
+        addField<DAS_BIND_MANAGED_FIELD(cur)>("cur", "cur");
     }
 };

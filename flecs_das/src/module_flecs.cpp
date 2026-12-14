@@ -217,26 +217,23 @@ static void flecs_das_system_ctx_free(void *ptr)
 }
 
 /// Build the entity + system descriptors shared by both create overloads and
-/// register the system with the trampoline. add_ids must outlive ecs_system_init.
+/// register the system with the trampoline.
 static ecs_entity_t flecs_das_system_init(
     ecs_world_t *world, const char *name, ecs_entity_t phase, const ecs_query_desc_t *query_desc,
     FlecsDasSystemCtx *cbCtx)
 {
     ecs_entity_desc_t edesc = {};
     edesc.name = name;
+    ecs_entity_t entity = ecs_entity_init(world, &edesc);
     // ECS_SYSTEM semantics: a phased system adds (DependsOn, phase) + phase.
-    // ecs_entity_desc_t.add is a 0-terminated ecs_id_t array.
-    ecs_id_t add_ids[3] = {0, 0, 0};
-    int n = 0;
     if (phase)
     {
-        add_ids[n++] = ecs_pair(EcsDependsOn, phase);
-        add_ids[n++] = phase;
+        ecs_add_id(world, entity, ecs_pair(EcsDependsOn, phase));
+        ecs_add_id(world, entity, phase);
     }
-    edesc.add = add_ids;
 
     ecs_system_desc_t sdesc = {};
-    sdesc.entity = ecs_entity_init(world, &edesc);
+    sdesc.entity = entity;
     sdesc.query = *query_desc;
     sdesc.callback = flecs_das_system_trampoline;
     sdesc.callback_ctx = cbCtx;

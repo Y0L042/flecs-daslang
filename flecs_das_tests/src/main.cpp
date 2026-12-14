@@ -6,6 +6,8 @@
 #include <daScript/daScript.h>
 #include "../../flecs_das/src/flecs_das.h" //../../flecs_das/flecs_das.h"
 
+extern "C" das::Module *register_Module_flecs();
+
 std::string GetScriptsDir()
 {
     std::string file_path(__FILE__);

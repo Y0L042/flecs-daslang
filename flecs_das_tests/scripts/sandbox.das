@@ -1,5 +1,5 @@
 options gen2
-require flecs
+require flecs_core
 
 /**
  * @file sandbox.das

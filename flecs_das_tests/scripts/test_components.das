@@ -1,6 +1,6 @@
 // Comprehensive tests for Flecs component and entity API bindings.
 options gen2
-require flecs
+require flecs_core
 require das_test
 
 // ---------------------------------------------------------------------------

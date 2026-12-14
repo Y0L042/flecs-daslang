@@ -1,6 +1,6 @@
 // Test basic world creation and lifecycle
 options gen2
-require flecs
+require flecs_core
 require das_test
 
 def test_world_creation() {

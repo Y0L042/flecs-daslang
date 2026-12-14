@@ -1,6 +1,6 @@
 // Comprehensive tests for Flecs query, iteration, and world operation bindings.
 options gen2
-require flecs
+require flecs_core
 require das_test
 
 // ---------------------------------------------------------------------------
@@ -107,72 +107,53 @@ def test_get_entities() {
 // Deferred operations
 // ---------------------------------------------------------------------------
 
-def test_defer_begin_end() {
-    begin_case("ecs_defer_begin / ecs_defer_end toggle deferred mode")
+def test_stage_is_stage() {
+    begin_case("ecs_get_stage returns a stage and the world is not one")
     var world = ecs_init()
     REQUIRE(world != null, "world init failed")
 
-    CHECK(!ecs_is_deferred(world), "not deferred before defer_begin")
-    ecs_defer_begin(world)
-    CHECK(ecs_is_deferred(world),  "deferred after defer_begin")
-    ecs_defer_end(world)
-    CHECK(!ecs_is_deferred(world), "not deferred after defer_end")
+    CHECK(!ecs_is_stage(world), "world is not a stage")
+    var stage = ecs_get_stage(world, 0)
+    CHECK(ecs_is_stage(stage),  "ecs_get_stage returns a stage")
 
     ecs_fini(world)
     end_case()
 }
 
 def test_deferred_add() {
-    begin_case("ecs_add_id inside defer is applied after ecs_defer_end")
+    begin_case("ecs_add_id on a stage is applied by ecs_merge")
     var world = ecs_init()
     REQUIRE(world != null, "world init failed")
 
     var tag = ecs_new_low_id(world)
     var e   = ecs_new(world)
 
-    ecs_defer_begin(world)
-    ecs_add_id(world, e, tag)
-    ecs_defer_end(world)
+    var stage = ecs_get_stage(world, 0)
+    ecs_add_id(stage, e, tag)
+    CHECK(!ecs_has_id(world, e, tag), "staged add_id is not applied before merge")
+    ecs_merge(stage)
 
-    CHECK(ecs_has_id(world, e, tag), "deferred add_id is applied after defer_end")
+    CHECK(ecs_has_id(world, e, tag), "staged add_id is applied after merge")
 
     ecs_fini(world)
     end_case()
 }
 
 def test_deferred_delete() {
-    begin_case("ecs_delete inside defer is applied after ecs_defer_end")
+    begin_case("ecs_delete on a stage is applied by ecs_merge")
     var world = ecs_init()
     REQUIRE(world != null, "world init failed")
 
     var e = ecs_new(world)
     CHECK(ecs_is_alive(world, e), "entity alive before deferred delete")
 
-    ecs_defer_begin(world)
-    ecs_delete(world, e)
-    ecs_defer_end(world)
+    var stage = ecs_get_stage(world, 0)
+    ecs_delete(stage, e)
+    CHECK(ecs_is_alive(world, e), "entity alive before merge")
+    ecs_merge(stage)
 
-    CHECK(!ecs_is_alive(world, e), "entity deleted after defer_end")
+    CHECK(!ecs_is_alive(world, e), "entity deleted after merge")
 
-    ecs_fini(world)
-    end_case()
-}
-
-def test_defer_suspend_resume() {
-    begin_case("ecs_defer_suspend / ecs_defer_resume")
-    var world = ecs_init()
-    REQUIRE(world != null, "world init failed")
-
-    ecs_defer_begin(world)
-    CHECK(ecs_is_deferred(world), "deferred after begin")
-
-    ecs_defer_suspend(world)
-    CHECK(!ecs_is_deferred(world), "not deferred while suspended")
-
-    ecs_defer_resume(world)
-    CHECK(ecs_is_deferred(world),  "deferred again after resume")
-
-    ecs_defer_end(world)
     ecs_fini(world)
     end_case()
 }
@@ -602,10 +583,9 @@ def run_query_tests() {
     test_get_world_info()
     test_get_entities()
     // Deferred operations
-    test_defer_begin_end()
+    test_stage_is_stage()
     test_deferred_add()
     test_deferred_delete()
-    test_defer_suspend_resume()
     // each_id iteration
     test_each_id_iteration()
     test_each_id_empty()

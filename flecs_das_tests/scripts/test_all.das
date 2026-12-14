@@ -1,7 +1,7 @@
 options gen2
 
 // Main test runner for flecs_das module
-require flecs
+require flecs_core
 
 require test_world
 require test_components

@@ -33,15 +33,15 @@ addAnnotation(new EcsEventDescAnnotation(lib));
 addAnnotation(new EcsBuildInfoAnnotation(lib));
 addAnnotation(new EcsWorldInfoAnnotation(lib));
 addAnnotation(new EcsQueryGroupInfoAnnotation(lib));
-addAnnotation(new EcsEntityRangeAnnotation(lib));
 addAnnotation(new EcsIdentifierAnnotation(lib));
 addAnnotation(new EcsComponentAnnotation(lib));
 addAnnotation(new EcsPolyAnnotation(lib));
-addAnnotation(new EcsDefaultChildComponentAnnotation(lib));
 addAnnotation(new EcsParentAnnotation(lib));
 addAnnotation(new EcsTreeSpawnerAnnotation(lib));
 addAnnotation(new EcsDeleteEmptyTablesDescAnnotation(lib));
+addAnnotation(new EcsQueryCacheRevalidateAnnotation(lib));
 addAnnotation(new EcsQueryCountAnnotation(lib));
+addAnnotation(new EcsEntityRangeAnnotation(lib));
 
 // --- Function registrations ---
 
@@ -64,22 +64,15 @@ addConstant(*this, "EcsThis", (ecs_entity_t)EcsThis);
 addConstant(*this, "EcsVariable", (ecs_entity_t)EcsVariable);
 addConstant(*this, "EcsTransitive", (ecs_entity_t)EcsTransitive);
 addConstant(*this, "EcsReflexive", (ecs_entity_t)EcsReflexive);
-addConstant(*this, "EcsFinal", (ecs_entity_t)EcsFinal);
 addConstant(*this, "EcsInheritable", (ecs_entity_t)EcsInheritable);
 addConstant(*this, "EcsOnInstantiate", (ecs_entity_t)EcsOnInstantiate);
-addConstant(*this, "EcsOverride", (ecs_entity_t)EcsOverride);
+addConstant(*this, "EcsCopy", (ecs_entity_t)EcsCopy);
 addConstant(*this, "EcsInherit", (ecs_entity_t)EcsInherit);
 addConstant(*this, "EcsDontInherit", (ecs_entity_t)EcsDontInherit);
-addConstant(*this, "EcsSymmetric", (ecs_entity_t)EcsSymmetric);
 addConstant(*this, "EcsExclusive", (ecs_entity_t)EcsExclusive);
-addConstant(*this, "EcsAcyclic", (ecs_entity_t)EcsAcyclic);
 addConstant(*this, "EcsTraversable", (ecs_entity_t)EcsTraversable);
 addConstant(*this, "EcsWith", (ecs_entity_t)EcsWith);
-addConstant(*this, "EcsOneOf", (ecs_entity_t)EcsOneOf);
 addConstant(*this, "EcsCanToggle", (ecs_entity_t)EcsCanToggle);
-addConstant(*this, "EcsTrait", (ecs_entity_t)EcsTrait);
-addConstant(*this, "EcsRelationship", (ecs_entity_t)EcsRelationship);
-addConstant(*this, "EcsTarget", (ecs_entity_t)EcsTarget);
 addConstant(*this, "EcsPairIsTag", (ecs_entity_t)EcsPairIsTag);
 addConstant(*this, "EcsName", (ecs_entity_t)EcsName);
 addConstant(*this, "EcsSymbol", (ecs_entity_t)EcsSymbol);
@@ -87,7 +80,6 @@ addConstant(*this, "EcsAlias", (ecs_entity_t)EcsAlias);
 addConstant(*this, "EcsChildOf", (ecs_entity_t)EcsChildOf);
 addConstant(*this, "EcsIsA", (ecs_entity_t)EcsIsA);
 addConstant(*this, "EcsDependsOn", (ecs_entity_t)EcsDependsOn);
-addConstant(*this, "EcsSlotOf", (ecs_entity_t)EcsSlotOf);
 addConstant(*this, "EcsOrderedChildren", (ecs_entity_t)EcsOrderedChildren);
 addConstant(*this, "EcsModule", (ecs_entity_t)EcsModule);
 addConstant(*this, "EcsPrefab", (ecs_entity_t)EcsPrefab);
@@ -104,7 +96,6 @@ addConstant(*this, "EcsOnDeleteTarget", (ecs_entity_t)EcsOnDeleteTarget);
 addConstant(*this, "EcsRemove", (ecs_entity_t)EcsRemove);
 addConstant(*this, "EcsDelete", (ecs_entity_t)EcsDelete);
 addConstant(*this, "EcsPanic", (ecs_entity_t)EcsPanic);
-addConstant(*this, "EcsSingleton", (ecs_entity_t)EcsSingleton);
 addConstant(*this, "EcsSparse", (ecs_entity_t)EcsSparse);
 addConstant(*this, "EcsDontFragment", (ecs_entity_t)EcsDontFragment);
 addConstant(*this, "EcsPredEq", (ecs_entity_t)EcsPredEq);
@@ -126,45 +117,28 @@ addConstant(*this, "EcsOnStore", (ecs_entity_t)EcsOnStore);
 addConstant(*this, "EcsPostFrame", (ecs_entity_t)EcsPostFrame);
 addConstant(*this, "EcsPhase", (ecs_entity_t)EcsPhase);
 addConstant(*this, "EcsConstant", (ecs_entity_t)EcsConstant);
+addConstant(*this, "EcsOnQueryCacheRevalidate", (ecs_entity_t)EcsOnQueryCacheRevalidate);
+addConstant(*this, "EcsFinal", (ecs_entity_t)EcsFinal);
+addConstant(*this, "EcsSymmetric", (ecs_entity_t)EcsSymmetric);
+addConstant(*this, "EcsAcyclic", (ecs_entity_t)EcsAcyclic);
+addConstant(*this, "EcsOneOf", (ecs_entity_t)EcsOneOf);
+addConstant(*this, "EcsTrait", (ecs_entity_t)EcsTrait);
+addConstant(*this, "EcsRelationship", (ecs_entity_t)EcsRelationship);
+addConstant(*this, "EcsTarget", (ecs_entity_t)EcsTarget);
+addConstant(*this, "EcsSingleton", (ecs_entity_t)EcsSingleton);
 
 das::addExtern<DAS_BIND_FUN(ecs_mini)>(*this, lib, "ecs_mini", das::SideEffects::modifyExternal, "ecs_mini");
 das::addExtern<DAS_BIND_FUN(ecs_is_fini)>(*this, lib, "ecs_is_fini", das::SideEffects::modifyExternal, "ecs_is_fini")
     ->args({"world"});
 das::addExtern<DAS_BIND_FUN(ecs_world_get_flags)>(*this, lib, "ecs_world_get_flags", das::SideEffects::modifyExternal, "ecs_world_get_flags")
     ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_frame_begin)>(*this, lib, "ecs_frame_begin", das::SideEffects::modifyExternal, "ecs_frame_begin")
-    ->args({"world", "delta_time"});
-das::addExtern<DAS_BIND_FUN(ecs_frame_end)>(*this, lib, "ecs_frame_end", das::SideEffects::modifyExternal, "ecs_frame_end")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_quit)>(*this, lib, "ecs_quit", das::SideEffects::modifyExternal, "ecs_quit")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_should_quit)>(*this, lib, "ecs_should_quit", das::SideEffects::modifyExternal, "ecs_should_quit")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_measure_frame_time)>(*this, lib, "ecs_measure_frame_time", das::SideEffects::modifyExternal, "ecs_measure_frame_time")
-    ->args({"world", "enable"});
-das::addExtern<DAS_BIND_FUN(ecs_measure_system_time)>(*this, lib, "ecs_measure_system_time", das::SideEffects::modifyExternal, "ecs_measure_system_time")
-    ->args({"world", "enable"});
-das::addExtern<DAS_BIND_FUN(ecs_set_target_fps)>(*this, lib, "ecs_set_target_fps", das::SideEffects::modifyExternal, "ecs_set_target_fps")
-    ->args({"world", "fps"});
-das::addExtern<DAS_BIND_FUN(ecs_set_default_query_flags)>(*this, lib, "ecs_set_default_query_flags", das::SideEffects::modifyExternal, "ecs_set_default_query_flags")
-    ->args({"world", "flags"});
 das::addExtern<DAS_BIND_FUN(ecs_readonly_begin)>(*this, lib, "ecs_readonly_begin", das::SideEffects::modifyExternal, "ecs_readonly_begin")
     ->args({"world", "multi_threaded"});
 das::addExtern<DAS_BIND_FUN(ecs_readonly_end)>(*this, lib, "ecs_readonly_end", das::SideEffects::modifyExternal, "ecs_readonly_end")
     ->args({"world"});
 das::addExtern<DAS_BIND_FUN(ecs_merge)>(*this, lib, "ecs_merge", das::SideEffects::modifyExternal, "ecs_merge")
     ->args({"stage"});
-das::addExtern<DAS_BIND_FUN(ecs_defer_begin)>(*this, lib, "ecs_defer_begin", das::SideEffects::modifyExternal, "ecs_defer_begin")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_defer_end)>(*this, lib, "ecs_defer_end", das::SideEffects::modifyExternal, "ecs_defer_end")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_defer_suspend)>(*this, lib, "ecs_defer_suspend", das::SideEffects::modifyExternal, "ecs_defer_suspend")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_defer_resume)>(*this, lib, "ecs_defer_resume", das::SideEffects::modifyExternal, "ecs_defer_resume")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_is_deferred)>(*this, lib, "ecs_is_deferred", das::SideEffects::modifyExternal, "ecs_is_deferred")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_is_defer_suspended)>(*this, lib, "ecs_is_defer_suspended", das::SideEffects::modifyExternal, "ecs_is_defer_suspended")
+das::addExtern<DAS_BIND_FUN(ecs_is_stage)>(*this, lib, "ecs_is_stage", das::SideEffects::modifyExternal, "ecs_is_stage")
     ->args({"world"});
 das::addExtern<DAS_BIND_FUN(ecs_set_stage_count)>(*this, lib, "ecs_set_stage_count", das::SideEffects::modifyExternal, "ecs_set_stage_count")
     ->args({"world", "stages"});
@@ -190,12 +164,6 @@ das::addExtern<DAS_BIND_FUN(ecs_get_world_info)>(*this, lib, "ecs_get_world_info
 das::addExtern<DAS_BIND_FUN(ecs_dim)>(*this, lib, "ecs_dim", das::SideEffects::modifyExternal, "ecs_dim")
     ->args({"world", "entity_count"});
 das::addExtern<DAS_BIND_FUN(ecs_shrink)>(*this, lib, "ecs_shrink", das::SideEffects::modifyExternal, "ecs_shrink")
-    ->args({"world"});
-das::addExtern<DAS_BIND_FUN(ecs_entity_range_new)>(*this, lib, "ecs_entity_range_new", das::SideEffects::modifyExternal, "ecs_entity_range_new")
-    ->args({"world", "min", "max"});
-das::addExtern<DAS_BIND_FUN(ecs_entity_range_set)>(*this, lib, "ecs_entity_range_set", das::SideEffects::modifyExternal, "ecs_entity_range_set")
-    ->args({"world", "range"});
-das::addExtern<DAS_BIND_FUN(ecs_entity_range_get)>(*this, lib, "ecs_entity_range_get", das::SideEffects::modifyExternal, "ecs_entity_range_get")
     ->args({"world"});
 das::addExtern<DAS_BIND_FUN(ecs_get_max_id)>(*this, lib, "ecs_get_max_id", das::SideEffects::modifyExternal, "ecs_get_max_id")
     ->args({"world"});
@@ -225,6 +193,8 @@ das::addExtern<DAS_BIND_FUN(ecs_new_w_table)>(*this, lib, "ecs_new_w_table", das
     ->args({"world", "table"});
 das::addExtern<DAS_BIND_FUN(ecs_entity_init)>(*this, lib, "ecs_entity_init", das::SideEffects::modifyExternal, "ecs_entity_init")
     ->args({"world", "desc"});
+das::addExtern<DAS_BIND_FUN(ecs_insert_w_values)>(*this, lib, "ecs_insert_w_values", das::SideEffects::modifyExternal, "ecs_insert_w_values")
+    ->args({"world", "values"});
 das::addExtern<DAS_BIND_FUN(ecs_bulk_init)>(*this, lib, "ecs_bulk_init", das::SideEffects::modifyExternal, "ecs_bulk_init")
     ->args({"world", "desc"});
 das::addExtern<DAS_BIND_FUN(ecs_bulk_new_w_id)>(*this, lib, "ecs_bulk_new_w_id", das::SideEffects::modifyExternal, "ecs_bulk_new_w_id")
@@ -249,10 +219,6 @@ das::addExtern<DAS_BIND_FUN(ecs_clear)>(*this, lib, "ecs_clear", das::SideEffect
     ->args({"world", "entity"});
 das::addExtern<DAS_BIND_FUN(ecs_remove_all)>(*this, lib, "ecs_remove_all", das::SideEffects::modifyExternal, "ecs_remove_all")
     ->args({"world", "component"});
-das::addExtern<DAS_BIND_FUN(ecs_set_with)>(*this, lib, "ecs_set_with", das::SideEffects::modifyExternal, "ecs_set_with")
-    ->args({"world", "component"});
-das::addExtern<DAS_BIND_FUN(ecs_get_with)>(*this, lib, "ecs_get_with", das::SideEffects::modifyExternal, "ecs_get_with")
-    ->args({"world"});
 das::addExtern<DAS_BIND_FUN(ecs_enable)>(*this, lib, "ecs_enable", das::SideEffects::modifyExternal, "ecs_enable")
     ->args({"world", "entity", "enabled"});
 das::addExtern<DAS_BIND_FUN(ecs_enable_id)>(*this, lib, "ecs_enable_id", das::SideEffects::modifyExternal, "ecs_enable_id")
@@ -263,9 +229,12 @@ das::addExtern<DAS_BIND_FUN(ecs_get_id)>(*this, lib, "ecs_get_id", das::SideEffe
     ->args({"world", "entity", "component"});
 das::addExtern<DAS_BIND_FUN(ecs_get_mut_id)>(*this, lib, "ecs_get_mut_id", das::SideEffects::modifyExternal, "ecs_get_mut_id")
     ->args({"world", "entity", "component"});
+das::addExtern<DAS_BIND_FUN(ecs_get_sparse_id)>(*this, lib, "ecs_get_sparse_id", das::SideEffects::modifyExternal, "ecs_get_sparse_id")
+    ->args({"world", "entity", "component", "size"});
 das::addExtern<DAS_BIND_FUN(ecs_ensure_id)>(*this, lib, "ecs_ensure_id", das::SideEffects::modifyExternal, "ecs_ensure_id")
     ->args({"world", "entity", "component", "size"});
 // SKIPPED: ecs_ref_init_id (struct-by-value return of opaque type)
+// SKIPPED: ecs_ref_from_ptr (struct-by-value return of opaque type)
 das::addExtern<DAS_BIND_FUN(ecs_ref_get_id)>(*this, lib, "ecs_ref_get_id", das::SideEffects::modifyExternal, "ecs_ref_get_id")
     ->args({"world", "ref", "component"});
 das::addExtern<DAS_BIND_FUN(ecs_ref_update)>(*this, lib, "ecs_ref_update", das::SideEffects::modifyExternal, "ecs_ref_update")
@@ -505,8 +474,6 @@ das::addExtern<DAS_BIND_FUN(ecs_iter_get_group)>(*this, lib, "ecs_iter_get_group
     ->args({"it"});
 das::addExtern<DAS_BIND_FUN(ecs_iter_changed)>(*this, lib, "ecs_iter_changed", das::SideEffects::modifyExternal, "ecs_iter_changed")
     ->args({"it"});
-das::addExtern<DAS_BIND_FUN(ecs_iter_str)>(*this, lib, "ecs_iter_str", das::SideEffects::modifyExternal, "ecs_iter_str")
-    ->args({"it"});
 das::addExtern<DAS_BIND_FUN(ecs_page_iter), das::SimNode_ExtFuncCallAndCopyOrMove>(*this, lib, "ecs_page_iter", das::SideEffects::modifyExternal, "ecs_page_iter")
     ->args({"it", "offset", "limit"});
 das::addExtern<DAS_BIND_FUN(ecs_page_next)>(*this, lib, "ecs_page_next", das::SideEffects::modifyExternal, "ecs_page_next")
@@ -516,6 +483,8 @@ das::addExtern<DAS_BIND_FUN(ecs_worker_iter), das::SimNode_ExtFuncCallAndCopyOrM
 das::addExtern<DAS_BIND_FUN(ecs_worker_next)>(*this, lib, "ecs_worker_next", das::SideEffects::modifyExternal, "ecs_worker_next")
     ->args({"it"});
 das::addExtern<DAS_BIND_FUN(ecs_field_w_size)>(*this, lib, "ecs_field_w_size", das::SideEffects::modifyExternal, "ecs_field_w_size")
+    ->args({"it", "size", "index"});
+das::addExtern<DAS_BIND_FUN(ecs_base_field_w_size)>(*this, lib, "ecs_base_field_w_size", das::SideEffects::modifyExternal, "ecs_base_field_w_size")
     ->args({"it", "size", "index"});
 das::addExtern<DAS_BIND_FUN(ecs_field_at_w_size)>(*this, lib, "ecs_field_at_w_size", das::SideEffects::modifyExternal, "ecs_field_at_w_size")
     ->args({"it", "size", "index", "row"});
@@ -532,6 +501,8 @@ das::addExtern<DAS_BIND_FUN(ecs_field_column)>(*this, lib, "ecs_field_column", d
 das::addExtern<DAS_BIND_FUN(ecs_field_src)>(*this, lib, "ecs_field_src", das::SideEffects::modifyExternal, "ecs_field_src")
     ->args({"it", "index"});
 das::addExtern<DAS_BIND_FUN(ecs_field_size)>(*this, lib, "ecs_field_size", das::SideEffects::modifyExternal, "ecs_field_size")
+    ->args({"it", "index"});
+das::addExtern<DAS_BIND_FUN(ecs_field_stride)>(*this, lib, "ecs_field_stride", das::SideEffects::modifyExternal, "ecs_field_stride")
     ->args({"it", "index"});
 das::addExtern<DAS_BIND_FUN(ecs_field_is_self)>(*this, lib, "ecs_field_is_self", das::SideEffects::modifyExternal, "ecs_field_is_self")
     ->args({"it", "index"});
@@ -581,8 +552,6 @@ das::addExtern<DAS_BIND_FUN(ecs_table_has_traversable)>(*this, lib, "ecs_table_h
     ->args({"table"});
 das::addExtern<DAS_BIND_FUN(ecs_table_swap_rows)>(*this, lib, "ecs_table_swap_rows", das::SideEffects::modifyExternal, "ecs_table_swap_rows")
     ->args({"world", "table", "row_1", "row_2"});
-das::addExtern<DAS_BIND_FUN(ecs_commit)>(*this, lib, "ecs_commit", das::SideEffects::modifyExternal, "ecs_commit")
-    ->args({"world", "entity", "record", "table", "added", "removed"});
 das::addExtern<DAS_BIND_FUN(ecs_search)>(*this, lib, "ecs_search", das::SideEffects::modifyExternal, "ecs_search")
     ->args({"world", "table", "component", "component_out"});
 das::addExtern<DAS_BIND_FUN(ecs_search_offset)>(*this, lib, "ecs_search_offset", das::SideEffects::modifyExternal, "ecs_search_offset")
@@ -593,25 +562,49 @@ das::addExtern<DAS_BIND_FUN(ecs_search_relation_for_entity)>(*this, lib, "ecs_se
     ->args({"world", "entity", "id", "rel", "self", "cr", "tgt_out", "id_out", "tr_out"});
 das::addExtern<DAS_BIND_FUN(ecs_table_clear_entities)>(*this, lib, "ecs_table_clear_entities", das::SideEffects::modifyExternal, "ecs_table_clear_entities")
     ->args({"world", "table"});
-das::addExtern<DAS_BIND_FUN(ecs_value_init)>(*this, lib, "ecs_value_init", das::SideEffects::modifyExternal, "ecs_value_init")
-    ->args({"world", "type", "ptr"});
-das::addExtern<DAS_BIND_FUN(ecs_value_init_w_type_info)>(*this, lib, "ecs_value_init_w_type_info", das::SideEffects::modifyExternal, "ecs_value_init_w_type_info")
-    ->args({"world", "ti", "ptr"});
-das::addExtern<DAS_BIND_FUN(ecs_value_new)>(*this, lib, "ecs_value_new", das::SideEffects::modifyExternal, "ecs_value_new")
+das::addExtern<DAS_BIND_FUN(ecs_frame_begin)>(*this, lib, "ecs_frame_begin", das::SideEffects::modifyExternal, "ecs_frame_begin")
+    ->args({"world", "delta_time"});
+das::addExtern<DAS_BIND_FUN(ecs_frame_end)>(*this, lib, "ecs_frame_end", das::SideEffects::modifyExternal, "ecs_frame_end")
+    ->args({"world"});
+das::addExtern<DAS_BIND_FUN(ecs_quit)>(*this, lib, "ecs_quit", das::SideEffects::modifyExternal, "ecs_quit")
+    ->args({"world"});
+das::addExtern<DAS_BIND_FUN(ecs_should_quit)>(*this, lib, "ecs_should_quit", das::SideEffects::modifyExternal, "ecs_should_quit")
+    ->args({"world"});
+das::addExtern<DAS_BIND_FUN(ecs_measure_frame_time)>(*this, lib, "ecs_measure_frame_time", das::SideEffects::modifyExternal, "ecs_measure_frame_time")
+    ->args({"world", "enable"});
+das::addExtern<DAS_BIND_FUN(ecs_measure_system_time)>(*this, lib, "ecs_measure_system_time", das::SideEffects::modifyExternal, "ecs_measure_system_time")
+    ->args({"world", "enable"});
+das::addExtern<DAS_BIND_FUN(ecs_set_target_fps)>(*this, lib, "ecs_set_target_fps", das::SideEffects::modifyExternal, "ecs_set_target_fps")
+    ->args({"world", "fps"});
+das::addExtern<DAS_BIND_FUN(ecs_set_time_scale)>(*this, lib, "ecs_set_time_scale", das::SideEffects::modifyExternal, "ecs_set_time_scale")
+    ->args({"world", "scale"});
+das::addExtern<DAS_BIND_FUN(ecs_reset_clock)>(*this, lib, "ecs_reset_clock", das::SideEffects::modifyExternal, "ecs_reset_clock")
+    ->args({"world"});
+das::addExtern<DAS_BIND_FUN(ecs_entity_range_new)>(*this, lib, "ecs_entity_range_new", das::SideEffects::modifyExternal, "ecs_entity_range_new")
+    ->args({"world", "min", "max"});
+das::addExtern<DAS_BIND_FUN(ecs_entity_range_set)>(*this, lib, "ecs_entity_range_set", das::SideEffects::modifyExternal, "ecs_entity_range_set")
+    ->args({"world", "range"});
+das::addExtern<DAS_BIND_FUN(ecs_new_from_range)>(*this, lib, "ecs_new_from_range", das::SideEffects::modifyExternal, "ecs_new_from_range")
+    ->args({"world", "range"});
+das::addExtern<DAS_BIND_FUN(ecs_entity_range_get)>(*this, lib, "ecs_entity_range_get", das::SideEffects::modifyExternal, "ecs_entity_range_get")
+    ->args({"world"});
+das::addExtern<DAS_BIND_FUN(ecs_value_set)>(*this, lib, "ecs_value_set", das::SideEffects::modifyExternal, "ecs_value_set")
+    ->args({"world", "v", "type", "ptr"});
+das::addExtern<DAS_BIND_FUN(ecs_value_new), das::SimNode_ExtFuncCallAndCopyOrMove>(*this, lib, "ecs_value_new", das::SideEffects::modifyExternal, "ecs_value_new")
     ->args({"world", "type"});
+das::addExtern<DAS_BIND_FUN(ecs_value_init), das::SimNode_ExtFuncCallAndCopyOrMove>(*this, lib, "ecs_value_init", das::SideEffects::modifyExternal, "ecs_value_init")
+    ->args({"world", "type", "ptr"});
 das::addExtern<DAS_BIND_FUN(ecs_value_fini)>(*this, lib, "ecs_value_fini", das::SideEffects::modifyExternal, "ecs_value_fini")
-    ->args({"world", "type", "ptr"});
-das::addExtern<DAS_BIND_FUN(ecs_value_free)>(*this, lib, "ecs_value_free", das::SideEffects::modifyExternal, "ecs_value_free")
-    ->args({"world", "type", "ptr"});
-das::addExtern<DAS_BIND_FUN(ecs_value_copy_w_type_info)>(*this, lib, "ecs_value_copy_w_type_info", das::SideEffects::modifyExternal, "ecs_value_copy_w_type_info")
-    ->args({"world", "ti", "dst", "src"});
+    ->args({"world", "v"});
 das::addExtern<DAS_BIND_FUN(ecs_value_copy)>(*this, lib, "ecs_value_copy", das::SideEffects::modifyExternal, "ecs_value_copy")
-    ->args({"world", "type", "dst", "src"});
-das::addExtern<DAS_BIND_FUN(ecs_value_move_w_type_info)>(*this, lib, "ecs_value_move_w_type_info", das::SideEffects::modifyExternal, "ecs_value_move_w_type_info")
-    ->args({"world", "ti", "dst", "src"});
+    ->args({"world", "dst", "src"});
+das::addExtern<DAS_BIND_FUN(ecs_value_copy_ctor)>(*this, lib, "ecs_value_copy_ctor", das::SideEffects::modifyExternal, "ecs_value_copy_ctor")
+    ->args({"world", "dst", "src"});
 das::addExtern<DAS_BIND_FUN(ecs_value_move)>(*this, lib, "ecs_value_move", das::SideEffects::modifyExternal, "ecs_value_move")
-    ->args({"world", "type", "dst", "src"});
-das::addExtern<DAS_BIND_FUN(ecs_value_move_ctor_w_type_info)>(*this, lib, "ecs_value_move_ctor_w_type_info", das::SideEffects::modifyExternal, "ecs_value_move_ctor_w_type_info")
-    ->args({"world", "ti", "dst", "src"});
+    ->args({"world", "dst", "src"});
 das::addExtern<DAS_BIND_FUN(ecs_value_move_ctor)>(*this, lib, "ecs_value_move_ctor", das::SideEffects::modifyExternal, "ecs_value_move_ctor")
-    ->args({"world", "type", "dst", "src"});
+    ->args({"world", "dst", "src"});
+das::addExtern<DAS_BIND_FUN(ecs_value_compare)>(*this, lib, "ecs_value_compare", das::SideEffects::modifyExternal, "ecs_value_compare")
+    ->args({"world", "a", "b"});
+das::addExtern<DAS_BIND_FUN(ecs_value_equals)>(*this, lib, "ecs_value_equals", das::SideEffects::modifyExternal, "ecs_value_equals")
+    ->args({"world", "a", "b"});
